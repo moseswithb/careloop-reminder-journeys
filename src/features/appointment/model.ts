@@ -16,7 +16,9 @@ export type Screen =
   | "auth"
   | "today"
   | "arrived"
-  | "directions";
+  | "directions"
+  | "todayLive"
+  | "missedLive";
 export const slots = [
   "2026-12-02T14:00:00",
   "2026-12-03T11:00:00",

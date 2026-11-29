@@ -58,8 +58,12 @@ const bStates: { label: string; screen: Screen; platform?: "ios" | "android"; in
     { label: "Attendance confirmed", screen: "confirmed", platform: "ios" },
     { label: "Phone in use · Dynamic Island", screen: "reminder", platform: "ios", inUse: true },
     { label: "Android notification", screen: "reminder", platform: "android" },
-    { label: "On the day", screen: "today" },
-    { label: "Missed appointment", screen: "missed" },
+    { label: "On the day · lock screen", screen: "todayLive", platform: "ios" },
+    { label: "On the day · Dynamic Island", screen: "todayLive", platform: "ios", inUse: true },
+    { label: "On the day · in app", screen: "today" },
+    { label: "Missed · lock screen", screen: "missedLive", platform: "ios" },
+    { label: "Missed · Dynamic Island", screen: "missedLive", platform: "ios", inUse: true },
+    { label: "Missed · in app", screen: "missed" },
     { label: "Follow-up & rebooking", screen: "followup" },
   ];
 function Index() {

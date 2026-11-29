@@ -111,7 +111,9 @@ export function PhonePrototype({
   const utility = ["phone", "settings", "emergency"].includes(screen);
   const onHome = screen === "home";
   const useWallpaper =
-    (mode === "B" && (screen === "reminder" || screen === "confirmed")) || onHome;
+    (mode === "B" &&
+      ["reminder", "confirmed", "todayLive", "missedLive"].includes(screen)) ||
+    onHome;
   const blocked = mode === "A" && !onHome && !utility;
   const homeTap = () => {
     if (blocked) {
@@ -715,6 +717,66 @@ export function PhonePrototype({
               </Button>
             </div>
           )}
+          {(screen === "todayLive" || screen === "missedLive") && mode === "B" && (() => {
+            const missed = screen === "missedLive";
+            const body = (
+              <>
+                <div className="live-label">
+                  <span className="nhs-word">NHS</span>
+                  <span>{t.hospitalAppointment}</span>
+                  <span>· {missed ? t.missedToday : t.fortyMin}</span>
+                  {platform === "android" && !inUse && <span>{t.pinned}</span>}
+                </div>
+                <div className="date-big">{missed ? t.happened : `${t.today} ${t.time}`}</div>
+                {missed ? (
+                  <div className="live-buttons">
+                    <Button variant="secondary" onClick={() => setScreen("missed")}>
+                      <CircleHelp />
+                      {t.happened}
+                    </Button>
+                    <Button
+                      variant="success"
+                      onClick={() => {
+                        setReason("correction");
+                        setScreen("followup");
+                      }}
+                    >
+                      <Check />
+                      {t.didAttend}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="live-buttons">
+                    <Button variant="secondary" onClick={openDirections}>
+                      <Navigation />
+                      {t.directions}
+                    </Button>
+                    <Button variant="success" onClick={() => finish("arrived", "arrived")}>
+                      <MapPin />
+                      {t.here}
+                    </Button>
+                  </div>
+                )}
+              </>
+            );
+            return inUse ? (
+              <>
+                <div className="expanded-island">{body}</div>
+                {homeApps}
+              </>
+            ) : (
+              <>
+                <div className="lock-clock">
+                  <LockKeyhole className="lock-symbol" />
+                  <small>{t.tuesday}</small>
+                  <strong>{missed ? "12:45" : "9:50"}</strong>
+                </div>
+                <div className={`live-card ${platform === "android" ? "android-card" : ""}`}>
+                  {body}
+                </div>
+              </>
+            );
+          })()}
           {screen === "today" && (
             <div className="screen-enter">
               {topLine}
