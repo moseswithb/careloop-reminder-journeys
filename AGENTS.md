@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,12 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Prototype architecture
+
+- Keep prototype state entirely in React without a backend or browser persistence, because this is a fictional clickable concept.
+- Keep all patient-facing translations in one typed language dictionary so each additional language is one complete block.
+- Share patient journeys between the two phone concepts and gate live-notification changes and cancellation behind simulated authentication to preserve lock-screen privacy.
+- Keep attendance arbitration in a browser-safe pure module and test its rules independently of presentation.
