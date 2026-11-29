@@ -3,15 +3,12 @@ import { useEffect, useState } from "react";
 import {
   HeartPulse,
   ArrowRight,
-  ArrowUpRight,
-  Globe,
+    Globe,
   Smartphone,
   Info,
   ShieldCheck,
-  Layers,
-  RotateCcw,
-  LockKeyhole,
-  Bell,
+    RotateCcw,
+    Bell,
   GitBranch,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -44,35 +41,21 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-const aStates: { label: string; screen: Screen }[] = [
-  { label: "Appointment reminder", screen: "reminder" },
-  { label: "Attendance confirmed", screen: "confirmed" },
-  { label: "Choose a new time", screen: "change" },
-  { label: "Cancel appointment", screen: "cancel" },
-  { label: "Missed appointment", screen: "missed" },
-  { label: "Phone unlocked", screen: "home" },
-];
 const bStates: { label: string; screen: Screen; platform?: "ios" | "android"; inUse?: boolean }[] =
   [
     { label: "iOS lock screen", screen: "reminder", platform: "ios" },
     { label: "Attendance confirmed", screen: "confirmed", platform: "ios" },
-    { label: "Phone in use · Dynamic Island", screen: "reminder", platform: "ios", inUse: true },
-    { label: "Android notification", screen: "reminder", platform: "android" },
-    { label: "On the day · lock screen", screen: "todayLive", platform: "ios" },
-    { label: "On the day · Dynamic Island", screen: "todayLive", platform: "ios", inUse: true },
-    { label: "On the day · in app", screen: "today" },
-    { label: "Missed · lock screen", screen: "missedLive", platform: "ios" },
-    { label: "Missed · Dynamic Island", screen: "missedLive", platform: "ios", inUse: true },
-    { label: "Missed · in app", screen: "missed" },
+    { label: "Phone in use", screen: "reminder", platform: "ios", inUse: true },
+    { label: "On the day", screen: "todayLive", platform: "ios" },
+    { label: "Missed appointment", screen: "missedLive", platform: "ios" },
     { label: "Follow-up & rebooking", screen: "followup" },
   ];
 function Index() {
-  const [mode, setMode] = useState<Mode>("A");
+  const [mode, setMode] = useState<Mode>("B");
   const [screen, setScreen] = useState<Screen>("reminder");
   const [language, setLanguage] = useState<Language>("en");
   const [platform, setPlatform] = useState<"ios" | "android">("ios");
   const [inUse, setInUse] = useState(false);
-  const [shakeTrigger, setShakeTrigger] = useState(0);
   useEffect(() => setLanguage(deviceLanguage(navigator.language)), []);
   const switchMode = (m: Mode) => {
     setMode(m);
@@ -80,7 +63,7 @@ function Index() {
     setPlatform("ios");
     setInUse(false);
   };
-  const states: typeof bStates = mode === "A" ? aStates : bStates;
+  const states: typeof bStates = bStates;
   const selected = (s: (typeof bStates)[number]) =>
     s.screen === screen &&
     (s.platform === undefined || s.platform === platform) &&
@@ -106,7 +89,6 @@ function Index() {
       </header>
       <nav className="top-nav" aria-label="Prototype views">
         {[
-          { mode: "A" as const, label: "Lock screen", icon: LockKeyhole },
           { mode: "B" as const, label: "Live notification", icon: Bell },
           { mode: "C" as const, label: "Attendance detection", icon: GitBranch },
         ].map((n) => (
@@ -117,7 +99,7 @@ function Index() {
             aria-pressed={mode === n.mode}
             onClick={() => switchMode(n.mode)}
           >
-            <span className="nav-letter">{n.mode}</span>
+            <span className="nav-letter">{n.mode === "B" ? 1 : 2}</span>
             <span>{n.label}</span>
           </Button>
         ))}
@@ -125,7 +107,7 @@ function Index() {
       {mode === "C" ? (
         <Detection
           onMissed={() => {
-            setMode("A");
+            setMode("B");
             setScreen("missed");
           }}
         />
@@ -133,7 +115,7 @@ function Index() {
         <main className="main-grid">
           <aside className="control-column">
             <div className="section-eyebrow">
-              <span className="mini-dot" /> PROTOTYPE {mode} ·{" "}
+              <span className="mini-dot" /> PROTOTYPE 1 ·{" "}
               {mode === "A" ? "PAUSE & REPLY" : "STAY CONNECTED"}
             </div>
             <h1>
@@ -217,44 +199,6 @@ function Index() {
               </select>
             </div>
             <p className="translation-note">{translations[language].draft}</p>
-            <Button
-              variant="outline"
-              className="switch-button"
-              onClick={() =>
-                mode === "A" ? setShakeTrigger((n) => n + 1) : (setScreen("home"), setInUse(false))
-              }
-            >
-              <Layers size={14} />
-              {mode === "A" ? "Try to switch apps" : "Go to home screen"}
-              <ArrowUpRight size={13} className="ml-auto" />
-            </Button>
-            <section className="feasibility">
-              <h3>
-                <Smartphone size={14} /> What’s possible on a real phone?
-              </h3>
-              <details>
-                <summary>iOS · Live Activities & reminders</summary>
-                <p>
-                  Apps cannot lock the phone. Live Activities can include lock-screen buttons and
-                  last up to 8 hours, so restart daily. Time Sensitive notifications offer a
-                  reminder fallback.
-                </p>
-              </details>
-              <details>
-                <summary>Android · Ongoing notifications</summary>
-                <p>
-                  Full-screen reminders are possible, but blocking other apps needs kiosk “lock
-                  task” mode, unavailable to normal apps. Ongoing notifications stay pinned while
-                  locked; Android 14+ allows dismissal once unlocked, so the app posts them again.
-                </p>
-              </details>
-              <details>
-                <summary>Messages · An accessible fallback</summary>
-                <p>
-                  RCS business messages can include Attend, Reschedule and Cancel reply buttons.
-                </p>
-              </details>
-            </section>
           </aside>
           <section className="phone-stage" aria-label="Interactive phone prototype">
             <div className="phone-meta">
@@ -289,7 +233,7 @@ function Index() {
               setLanguage={setLanguage}
               platform={platform}
               inUse={inUse}
-              shakeTrigger={shakeTrigger}
+              shakeTrigger={0}
             />
             <p className="phone-caption">
               <ShieldCheck />
